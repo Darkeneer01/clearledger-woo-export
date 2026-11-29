@@ -1,0 +1,30 @@
+name: ClearLedger Plugin CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php-version: [ '7.4', '8.1', '8.3' ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php-version }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      - name: PHP Syntax Lint (php -l)
+        run: |
+          find plugin/clearledger-accounting-export-for-woocommerce -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Run Deterministic Unit Tests
+        run: php tests/run-php-tests.php

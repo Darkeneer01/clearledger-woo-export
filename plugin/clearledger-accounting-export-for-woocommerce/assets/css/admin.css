@@ -1,0 +1,322 @@
+.claew-wrap {
+	max-width: 1180px;
+}
+
+.claew-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 12px;
+}
+
+.claew-subtitle {
+	margin: 4px 0 0;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.claew-badge-readonly {
+	display: inline-block;
+	margin-top: 8px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #edfaef;
+	border: 1px solid #00a32a;
+	color: #005c12;
+	font-weight: 600;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.claew-pill-pro {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.claew-content {
+	margin-top: 16px;
+}
+
+.claew-grid {
+	display: grid;
+	grid-template-columns: 2fr 1fr;
+	gap: 20px;
+}
+
+@media (max-width: 960px) {
+	.claew-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.claew-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 20px 24px;
+	margin-bottom: 20px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.claew-card h2 {
+	margin-top: 0;
+}
+
+.claew-field-group {
+	margin-bottom: 16px;
+}
+
+.claew-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+.claew-row-2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+@media (max-width: 680px) {
+	.claew-row-2 {
+		grid-template-columns: 1fr;
+	}
+}
+
+.claew-form input[type="date"],
+.claew-form select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.claew-preset-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.claew-checkbox-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.claew-block-check {
+	display: block;
+	margin-bottom: 6px;
+}
+
+.claew-col-list {
+	margin: 12px 0 16px;
+	padding-left: 18px;
+	list-style: disc;
+	color: #3c434a;
+}
+
+.claew-col-list li {
+	margin-bottom: 6px;
+}
+
+.claew-callout {
+	background: #f6f7f7;
+	border-left: 4px solid #2271b1;
+	padding: 12px 14px;
+	border-radius: 2px;
+}
+
+.claew-callout p {
+	margin: 6px 0 10px;
+}
+
+.claew-oss-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.claew-status {
+	display: inline-block;
+	padding: 6px 12px;
+	border-radius: 4px;
+	font-weight: 600;
+	font-size: 12px;
+}
+
+.claew-status-safe {
+	background: #edfaef;
+	color: #005c12;
+}
+
+.claew-status-approaching {
+	background: #fcf9e8;
+	color: #614200;
+}
+
+.claew-status-exceeded {
+	background: #fcf0f1;
+	color: #8a2424;
+}
+
+.claew-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 12px;
+	margin: 18px 0;
+}
+
+@media (max-width: 900px) {
+	.claew-kpi-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+.claew-kpi {
+	background: #f6f7f7;
+	border: 1px solid #e2e4e7;
+	border-radius: 4px;
+	padding: 12px 14px;
+}
+
+.claew-kpi-label {
+	display: block;
+	font-size: 12px;
+	color: #50575e;
+	margin-bottom: 4px;
+}
+
+.claew-kpi-value {
+	font-size: 18px;
+	color: #1d2327;
+}
+
+.claew-progress-bar {
+	width: 100%;
+	height: 12px;
+	background: #e2e4e7;
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.claew-progress-fill {
+	height: 100%;
+	transition: width 0.2s ease;
+}
+
+.claew-progress-fill.claew-status-safe {
+	background: #00a32a;
+}
+
+.claew-progress-fill.claew-status-approaching {
+	background: #dba617;
+}
+
+.claew-progress-fill.claew-status-exceeded {
+	background: #d63638;
+}
+
+.claew-progress-meta {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6px;
+	font-size: 12px;
+	color: #50575e;
+}
+
+.claew-table-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 14px;
+}
+
+.claew-table-toolbar h2 {
+	margin: 0;
+}
+
+.claew-inline-filter {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.claew-table th.claew-num,
+.claew-table td.claew-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.claew-tag-domestic,
+.claew-tag-oss {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.claew-tag-domestic {
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+.claew-tag-oss {
+	background: #e5f5fa;
+	color: #0a4b78;
+}
+
+.claew-oss-export-form {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.claew-disclaimer {
+	margin-top: 14px;
+	font-size: 12px;
+	color: #646970;
+}
+
+.claew-pro-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 16px;
+	margin: 18px 0 22px;
+}
+
+@media (max-width: 780px) {
+	.claew-pro-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.claew-pro-feature {
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 14px 16px;
+}
+
+.claew-pro-feature h3 {
+	margin: 0 0 6px;
+	font-size: 14px;
+}
+
+.claew-pro-feature p {
+	margin: 0;
+	color: #50575e;
+}

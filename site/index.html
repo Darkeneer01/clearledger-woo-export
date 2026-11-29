@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClearLedger — Accounting &amp; EU OSS Export for WooCommerce</title>
+  <meta name="description" content="100% read-only, HPOS-native WooCommerce accounting CSV exporter and EU OSS €10,000 threshold tracker for store owners and bookkeepers." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --badge-bg: #dcfce7;
+      --badge-text: #166534;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --badge-bg: #052e16;
+        --badge-text: #86efac;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.15;
+      margin: 0 0 16px;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 0 28px;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      margin-bottom: 48px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    .card p { color: var(--muted); margin-bottom: 0; }
+    .waitlist {
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 32px 28px;
+    }
+    .waitlist ul {
+      padding-left: 20px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .waitlist li { margin-bottom: 8px; }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="email"], select {
+      flex: 1 1 220px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button[type="submit"] {
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: var(--accent-hover); }
+    .note {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    footer {
+      margin-top: 56px;
+      font-size: 0.875rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">100% Read-Only • HPOS Native • Free on WordPress.org</span>
+    <h1>Accountant-ready WooCommerce CSV exports &amp; EU OSS tracking — without breaking your checkout.</h1>
+    <p class="lead">
+      ClearLedger exports clean, normalized order &amp; refund rows directly from WooCommerce HPOS tables and tracks your cross-border EU-27 B2C sales against the €10,000 EU OSS threshold.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="#pro-waitlist">Join Pro Waitlist (50% Founder Discount)</a>
+      <a class="btn" href="https://wordpress.org/plugins/clearledger-accounting-export-for-woocommerce/" rel="noopener noreferrer">Download Free on WordPress.org</a>
+    </div>
+
+    <section class="grid" aria-label="Core Free Features">
+      <article class="card">
+        <h3>Read-Only &amp; HPOS Native</h3>
+        <p>Streams batches of 200 orders via official WooCommerce APIs. Never touches checkout, themes, or database schemas.</p>
+      </article>
+      <article class="card">
+        <h3>Separate Refund Rows</h3>
+        <p>Exports credit notes and partial refunds as clean negative accounting entries linked to their parent order ID.</p>
+      </article>
+      <article class="card">
+        <h3>EU OSS €10k Tracker</h3>
+        <p>Monitors YTD cross-border EU B2C net sales (excluding domestic &amp; B2B reverse-charge orders) with per-country CSV export.</p>
+      </article>
+      <article class="card">
+        <h3>European Excel Ready</h3>
+        <p>Includes UTF-8 BOM, comma or semicolon delimiter toggle, auto VAT ID detection, and CSV formula-injection protection.</p>
+      </article>
+    </section>
+
+    <section id="pro-waitlist" class="waitlist">
+      <span class="badge">Pro Early Access • No Payment Today</span>
+      <h2>Put Monthly WooCommerce Bookkeeping on Autopilot</h2>
+      <p class="lead">
+        The core exporter and EU OSS tracker stay free forever. Join the Pro waitlist to vote on the first accounting presets and lock in <strong>50% off launch pricing</strong> (planned $59/yr &rarr; $29.50/yr for founding stores).
+      </p>
+      <ul>
+        <li><strong>Quarterly EU OSS &amp; EC Sales List (B2B):</strong> Official-ready exports with automatic ECB EUR currency conversion.</li>
+        <li><strong>1-Click Accounting Presets:</strong> Xero, QuickBooks Online, DATEV, and EU bookkeeper formats.</li>
+        <li><strong>Scheduled Auto-Email:</strong> Send clean monthly/quarterly reports directly to your accountant on the 1st of each month.</li>
+        <li><strong>Custom Column Mapper:</strong> Add custom order meta (PO numbers, ERP IDs) and save reusable export profiles.</li>
+      </ul>
+
+      <!-- Replace action URL with your free Formspree / Tally endpoint once GitHub Pages is live -->
+      <form action="https://formspree.io/f/REPLACE_WITH_YOUR_FORM_ID" method="POST">
+        <div class="form-row">
+          <input type="email" name="email" placeholder="you@yourstore.com" required aria-label="Email address" />
+          <select name="priority_feature" aria-label="Most wanted Pro feature">
+            <option value="oss_ec_sales">Most wanted: EU OSS &amp; EC Sales List</option>
+            <option value="accounting_presets">Most wanted: Xero / QuickBooks / DATEV Presets</option>
+            <option value="scheduled_email">Most wanted: Scheduled Auto-Email to Accountant</option>
+            <option value="custom_columns">Most wanted: Custom Column Mapper</option>
+          </select>
+          <button type="submit">Request Early Access</button>
+        </div>
+        <p class="note">Zero spam. We only email you once when ClearLedger Pro launches with your 50% founder code.</p>
+      </form>
+    </section>
+
+    <footer>
+      ClearLedger is an independent, GPLv2 open-source reporting utility for WooCommerce. Not affiliated with Automattic or WooCommerce. Technical reporting tool only — not tax or legal advice.
+    </footer>
+  </main>
+</body>
+</html>
