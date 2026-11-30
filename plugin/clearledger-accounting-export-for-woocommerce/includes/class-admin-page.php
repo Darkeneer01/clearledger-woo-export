@@ -246,8 +246,8 @@ class CLAEW_Admin_Page {
 						<div class="claew-field-group">
 							<label for="claew-delimiter" class="claew-label"><?php esc_html_e( 'CSV Delimiter', 'clearledger-accounting-export-for-woocommerce' ); ?></label>
 							<select id="claew-delimiter" name="delimiter">
-								<option value="comma"><?php esc_html_e( 'Comma ( , ) — US/UK Excel, Xero, QuickBooks', 'clearledger-accounting-export-for-woocommerce' ); ?></option>
-								<option value="semicolon"><?php esc_html_e( 'Semicolon ( ; ) — European Excel', 'clearledger-accounting-export-for-woocommerce' ); ?></option>
+								<option value="comma"><?php esc_html_e( 'Comma ( , ) — Standard', 'clearledger-accounting-export-for-woocommerce' ); ?></option>
+								<option value="semicolon"><?php esc_html_e( 'Semicolon ( ; ) — EU Excel', 'clearledger-accounting-export-for-woocommerce' ); ?></option>
 							</select>
 						</div>
 
@@ -276,10 +276,10 @@ class CLAEW_Admin_Page {
 				<h3><?php esc_html_e( 'Included Columns (22)', 'clearledger-accounting-export-for-woocommerce' ); ?></h3>
 				<p class="description"><?php esc_html_e( 'Every export includes clean, normalized accounting columns with CSV formula-injection protection:', 'clearledger-accounting-export-for-woocommerce' ); ?></p>
 				<ul class="claew-col-list">
-					<li><code>order_id</code>, <code>order_number</code>, <code>record_type</code> (order/refund)</li>
+					<li><code>order_id</code>, <code>order_number</code>, <code>record_type</code>, <code>parent_order_id</code></li>
 					<li><code>date_utc</code>, <code>status</code>, <code>currency</code></li>
 					<li><code>billing_country</code>, <code>supply_country</code>, <code>eu_member</code></li>
-					<li><code>customer_type</code> (B2B/B2C), <code>vat_id</code>, <code>vat_exempt</code></li>
+					<li><code>customer_type</code> (B2B/B2C), <code>vat_id</code>, <code>vat_exempt</code>, <code>customer_company</code></li>
 					<li><code>net_subtotal</code>, <code>discount_net</code>, <code>shipping_net</code></li>
 					<li><code>tax_rates_pct</code>, <code>tax_total</code>, <code>gross_total</code></li>
 					<li><code>payment_method</code>, <code>transaction_id</code></li>
@@ -410,11 +410,25 @@ class CLAEW_Admin_Page {
 					</span>
 					<span>
 						<?php
+						$orders_count  = (int) $ytd_summary['total_orders_processed'];
+						$refunds_count = (int) $ytd_summary['total_refunds_processed'];
 						printf(
-							/* translators: 1: orders count, 2: refunds count */
-							esc_html__( 'Analyzed %1$d orders & %2$d refunds YTD', 'clearledger-accounting-export-for-woocommerce' ),
-							(int) $ytd_summary['total_orders_processed'],
-							(int) $ytd_summary['total_refunds_processed']
+							/* translators: 1: formatted orders count, 2: formatted refunds count */
+							esc_html__( 'Analyzed %1$s & %2$s YTD', 'clearledger-accounting-export-for-woocommerce' ),
+							esc_html(
+								sprintf(
+									/* translators: %d: number of orders */
+									_n( '%d order', '%d orders', $orders_count, 'clearledger-accounting-export-for-woocommerce' ),
+									$orders_count
+								)
+							),
+							esc_html(
+								sprintf(
+									/* translators: %d: number of refunds */
+									_n( '%d refund', '%d refunds', $refunds_count, 'clearledger-accounting-export-for-woocommerce' ),
+									$refunds_count
+								)
+							)
 						);
 						?>
 					</span>

@@ -98,6 +98,12 @@
 	max-width: 100%;
 }
 
+.claew-wrap select {
+	-webkit-appearance: none;
+	appearance: none;
+	white-space: nowrap;
+}
+
 .claew-preset-buttons {
 	display: flex;
 	flex-wrap: wrap;

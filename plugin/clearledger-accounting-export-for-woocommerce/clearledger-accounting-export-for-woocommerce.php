@@ -1,20 +1,19 @@
 <?php
 /**
  * Plugin Name:       ClearLedger – Accounting & EU OSS Export for WooCommerce
- * Plugin URI:        https://github.com/clearledger/clearledger-accounting-export-for-woocommerce
+ * Plugin URI:        https://github.com/Darkeneer01/clearledger-woo-export
  * Description:       Read-only, HPOS-native accounting CSV exporter and EU OSS €10,000 threshold tracker for WooCommerce stores and bookkeepers.
  * Version:           1.0.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * Author:            ClearLedger
- * Author URI:        https://github.com/clearledger
+ * Author URI:        https://darkeneer01.github.io/clearledger-woo-export/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       clearledger-accounting-export-for-woocommerce
- * Domain Path:       /languages
  * WC requires at least: 8.0
- * WC tested up to:   9.6
+ * WC tested up to:   11.3
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,7 +24,7 @@ define( 'CLAEW_VERSION', '1.0.0' );
 define( 'CLAEW_PLUGIN_FILE', __FILE__ );
 define( 'CLAEW_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CLAEW_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'CLAEW_PRO_WAITLIST_URL', 'https://clearledger.github.io/clearledger-woo-export/#pro-waitlist' );
+define( 'CLAEW_PRO_WAITLIST_URL', 'https://darkeneer01.github.io/clearledger-woo-export/#pro-waitlist' );
 
 /**
  * Declare native compatibility with WooCommerce HPOS and Cart/Checkout Blocks.

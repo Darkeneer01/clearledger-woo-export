@@ -98,7 +98,7 @@ class CLAEW_CSV_Exporter {
 			fwrite( $output, "\xEF\xBB\xBF" );
 		}
 
-		fputcsv( $output, CLAEW_Order_Normalizer::get_csv_headers(), $delimiter );
+		fputcsv( $output, CLAEW_Order_Normalizer::get_csv_headers(), $delimiter, '"', '\\' );
 
 		$page = 1;
 		do {
@@ -123,11 +123,11 @@ class CLAEW_CSV_Exporter {
 					continue;
 				}
 
-				fputcsv( $output, CLAEW_Order_Normalizer::normalize_order( $order ), $delimiter );
+				fputcsv( $output, CLAEW_Order_Normalizer::normalize_order( $order ), $delimiter, '"', '\\' );
 
 				if ( $include_refunds ) {
 					foreach ( $order->get_refunds() as $refund ) {
-						fputcsv( $output, CLAEW_Order_Normalizer::normalize_refund( $refund, $order ), $delimiter );
+						fputcsv( $output, CLAEW_Order_Normalizer::normalize_refund( $refund, $order ), $delimiter, '"', '\\' );
 					}
 				}
 			}
@@ -183,7 +183,9 @@ class CLAEW_CSV_Exporter {
 				'vat_collected',
 				'gross_total',
 			),
-			$delimiter
+			$delimiter,
+			'"',
+			'\\'
 		);
 
 		foreach ( $summary['countries'] as $row ) {
@@ -201,7 +203,9 @@ class CLAEW_CSV_Exporter {
 					CLAEW_Order_Normalizer::format_amount( $row['vat_total'] ),
 					CLAEW_Order_Normalizer::format_amount( $row['gross_total'] ),
 				),
-				$delimiter
+				$delimiter,
+				'"',
+				'\\'
 			);
 		}
 
