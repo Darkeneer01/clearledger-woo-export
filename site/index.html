@@ -3,220 +3,1361 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
   <title>ClearLedger — Accounting &amp; EU OSS Export for WooCommerce</title>
-  <meta name="description" content="100% read-only, HPOS-native WooCommerce accounting CSV exporter and EU OSS €10,000 threshold tracker for store owners and bookkeepers." />
+  <meta name="description" content="100% read-only, HPOS-native WooCommerce accounting CSV exporter with separate negative refund rows, automatic VAT ID detection, and EU OSS €10,000 threshold tracking." />
+  <meta property="og:title" content="ClearLedger — Accounting &amp; EU OSS Export for WooCommerce" />
+  <meta property="og:description" content="Clean 22-column accounting CSV exports &amp; EU OSS €10k tracking directly from WooCommerce HPOS tables — 100% read-only and free." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://darkeneer01.github.io/clearledger-woo-export/" />
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --accent: #1d4ed8;
-      --accent-hover: #1e40af;
-      --badge-bg: #dcfce7;
-      --badge-text: #166534;
+
+      /* Raw color tokens */
+      --bg-light: #f8fafc;
+      --bg-dark: #090e1a;
+      --surface-light: #ffffff;
+      --surface-dark: #111827;
+      --surface-subtle-light: #f1f5f9;
+      --surface-subtle-dark: #172033;
+      --text-light: #0f172a;
+      --text-dark: #f1f5f9;
+      --muted-light: #475569;
+      --muted-dark: #94a3b8;
+      --border-light: #e2e8f0;
+      --border-dark: #1e293b;
+      --border-strong-light: #cbd5e1;
+      --border-strong-dark: #334155;
+
+      --brand-light: #1d4ed8;
+      --brand-dark: #60a5fa;
+      --brand-hover-light: #1e40af;
+      --brand-hover-dark: #93c5fd;
+      --brand-ink-light: #ffffff;
+      --brand-ink-dark: #091326;
+      --brand-soft-light: #eff6ff;
+      --brand-soft-dark: #172554;
+
+      --success-bg-light: #ecfdf5;
+      --success-bg-dark: #052e16;
+      --success-fg-light: #047857;
+      --success-fg-dark: #6ee7b7;
+      --success-border-light: #a7f3d0;
+      --success-border-dark: #065f46;
+
+      --danger-bg-light: #fef2f2;
+      --danger-bg-dark: #450a0a;
+      --danger-fg-light: #b91c1c;
+      --danger-fg-dark: #fca5a5;
+      --danger-border-light: #fecaca;
+      --danger-border-dark: #7f1d1d;
+
+      --warn-bg-light: #fffbeb;
+      --warn-bg-dark: #451a03;
+      --warn-fg-light: #b45309;
+      --warn-fg-dark: #fcd34d;
+
+      /* Fallback semantic tokens for browsers without light-dark() */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --brand: var(--brand-light);
+      --brand-hover: var(--brand-hover-light);
+      --brand-ink: var(--brand-ink-light);
+      --brand-soft: var(--brand-soft-light);
+      --success-bg: var(--success-bg-light);
+      --success-fg: var(--success-fg-light);
+      --success-border: var(--success-border-light);
+      --danger-bg: var(--danger-bg-light);
+      --danger-fg: var(--danger-fg-light);
+      --danger-border: var(--danger-border-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-fg: var(--warn-fg-light);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 20px 48px -18px rgba(15, 23, 42, 0.18);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      accent-color: var(--brand);
     }
+
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0b1120;
-        --surface: #111827;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --border: #1e293b;
-        --accent: #3b82f6;
-        --accent-hover: #2563eb;
-        --badge-bg: #052e16;
-        --badge-text: #86efac;
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --brand: var(--brand-dark);
+        --brand-hover: var(--brand-hover-dark);
+        --brand-ink: var(--brand-ink-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --success-bg: var(--success-bg-dark);
+        --success-fg: var(--success-fg-dark);
+        --success-border: var(--success-border-dark);
+        --danger-bg: var(--danger-bg-dark);
+        --danger-fg: var(--danger-fg-dark);
+        --danger-border: var(--danger-border-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-fg: var(--warn-fg-dark);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.55);
       }
     }
-    * { box-sizing: border-box; }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-hover: light-dark(var(--brand-hover-light), var(--brand-hover-dark));
+        --brand-ink: light-dark(var(--brand-ink-light), var(--brand-ink-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
+        --success-fg: light-dark(var(--success-fg-light), var(--success-fg-dark));
+        --success-border: light-dark(var(--success-border-light), var(--success-border-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+        --danger-fg: light-dark(var(--danger-fg-light), var(--danger-fg-dark));
+        --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-fg: light-dark(var(--warn-fg-light), var(--warn-fg-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1000px 420px at 50% -140px, color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%),
+        var(--bg);
       color: var(--text);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
+
+    a { color: var(--brand); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
     .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 48px 20px 80px;
+      width: min(1120px, 100% - 32px);
+      margin-inline: auto;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 16px;
+
+    /* Visually hidden utility (accessible to screen readers) */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
-    h1 {
-      font-size: clamp(2rem, 4vw, 2.85rem);
-      line-height: 1.15;
-      margin: 0 0 16px;
+
+    /* Top Navigation */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.05rem;
       letter-spacing: -0.02em;
     }
-    .lead {
-      font-size: 1.15rem;
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.925rem;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    @media (max-width: 760px) {
+      .nav-links .nav-hide-sm { display: none; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.875rem;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: progress;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-fg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      max-width: 840px;
+      margin: 0 auto 18px;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.05rem, 1.8vw, 1.2rem);
       color: var(--muted);
       max-width: 680px;
-      margin: 0 0 28px;
+      margin: 0 auto 28px;
     }
-    .actions {
+
+    .hero-actions {
       display: flex;
+      justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 48px;
+      margin-bottom: 28px;
     }
-    .btn {
+
+    .trust-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-bottom: 44px;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-ok {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--success-fg);
       display: inline-block;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      color: var(--text);
+    }
+
+    /* Screenshot Frame */
+    .shot-frame {
       background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      text-align: left;
     }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
+
+    .shot-chrome {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .grid {
+
+    .chrome-dots {
+      display: inline-flex;
+      gap: 6px;
+      margin-right: 6px;
+    }
+
+    .chrome-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      display: inline-block;
+    }
+
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      max-width: 720px;
+      margin-bottom: 32px;
+    }
+
+    .section-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 1.02rem;
+    }
+
+    /* Feature cards */
+    .feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 18px;
-      margin-bottom: 48px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px;
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
     }
-    .card h2, .card h3 { margin-top: 0; }
-    .card p { color: var(--muted); margin-bottom: 0; }
-    .waitlist {
-      background: var(--surface);
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      padding: 32px 28px;
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      font-weight: 700;
     }
-    .waitlist ul {
-      padding-left: 20px;
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0;
       color: var(--muted);
-      margin-bottom: 24px;
+      font-size: 0.94rem;
     }
-    .waitlist li { margin-bottom: 8px; }
-    .form-row {
-      display: flex;
+
+    /* Split showcase (EU OSS) */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 20px 0 0;
+      display: grid;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    input[type="email"], select {
-      flex: 1 1 220px;
-      padding: 12px 14px;
-      border-radius: 8px;
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .check-icon {
+      color: var(--success-fg);
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Responsive CSV preview table (follows modern-web-guidance responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(460px, 75vh);
+      container-type: inline-size;
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .csv-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      --label-2: "Record Type";
+      --label-3: "Country";
+      --label-4: "Customer";
+      --label-5: "VAT ID / Company";
+      --label-6: "Net";
+      --label-7: "VAT";
+      --label-8: "Gross";
+    }
+
+    .csv-table caption {
+      text-align: left;
+      padding: 14px 18px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .csv-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+    }
+
+    .csv-table th,
+    .csv-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .csv-table th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .csv-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .csv-table .num { text-align: right; }
+
+    .csv-table tr.is-refund td,
+    .csv-table tr.is-refund th {
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .tag-b2b {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tag-refund {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-fg);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+    }
+
+    @container (width < 600px) {
+      .csv-table, .csv-table thead, .csv-table tbody, .csv-table tr, .csv-table th, .csv-table td {
+        display: block;
+      }
+
+      .csv-table thead {
+        display: none;
+      }
+
+      .csv-table tr {
+        margin: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+      }
+
+      .csv-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .csv-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        white-space: normal;
+        text-align: right;
+      }
+
+      .csv-table td:last-child { border-bottom: none; }
+
+      .csv-table td::before {
+        font-weight: 600;
+        color: var(--muted);
+        text-align: left;
+      }
+
+      .csv-table td:nth-child(2)::before { content: var(--label-2) ": "; }
+      .csv-table td:nth-child(3)::before { content: var(--label-3) ": "; }
+      .csv-table td:nth-child(4)::before { content: var(--label-4) ": "; }
+      .csv-table td:nth-child(5)::before { content: var(--label-5) ": "; }
+      .csv-table td:nth-child(6)::before { content: var(--label-6) ": "; }
+      .csv-table td:nth-child(7)::before { content: var(--label-7) ": "; }
+      .csv-table td:nth-child(8)::before { content: var(--label-8) ": "; }
+    }
+
+    /* Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .tier {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tier-pro {
+      border: 2px solid var(--brand);
+      position: relative;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+    }
+
+    .tier-pro .tier-badge {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .tier-price {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 12px;
+    }
+
+    .tier-price span {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Waitlist Card & Accessible Form (validate-input-after-interaction) */
+    .waitlist-card {
+      background: var(--surface);
+      border: 2px solid var(--brand);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .waitlist-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .waitlist-grid { grid-template-columns: 1fr; }
+    }
+
+    .waitlist-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .field-hint {
+      display: block;
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin-bottom: 2px;
+    }
+
+    .field input[type="email"],
+    .field select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
       background: var(--bg);
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
+      font-family: inherit;
     }
-    button[type="submit"] {
-      padding: 12px 22px;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 1rem;
-      cursor: pointer;
+
+    .error-msg {
+      display: none;
+      color: var(--danger-fg);
+      font-size: 0.85rem;
+      margin-top: 4px;
     }
-    button[type="submit"]:hover { background: var(--accent-hover); }
-    .note {
-      font-size: 0.875rem;
+
+    :is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger-fg) !important;
+      background-color: var(--danger-bg) !important;
+    }
+
+    :is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    :is(:user-valid, .user-valid-fallback) {
+      border-color: var(--success-fg);
+    }
+
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .form-status {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .form-status.is-visible { display: block; }
+    .form-status.is-success {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-fg);
+    }
+    .form-status.is-error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-fg);
+    }
+
+    .form-footnote {
+      font-size: 0.84rem;
       color: var(--muted);
-      margin-top: 12px;
+      margin: 0;
     }
+
+    /* Footer */
     footer {
-      margin-top: 56px;
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
       font-size: 0.875rem;
       color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 20px;
     }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: var(--text); }
   </style>
 </head>
 <body>
-  <main class="container">
-    <span class="badge">100% Read-Only • HPOS Native • Free on WordPress.org</span>
-    <h1>Accountant-ready WooCommerce CSV exports &amp; EU OSS tracking — without breaking your checkout.</h1>
-    <p class="lead">
-      ClearLedger exports clean, normalized order &amp; refund rows directly from WooCommerce HPOS tables and tracks your cross-border EU-27 B2C sales against the €10,000 EU OSS threshold.
-    </p>
-
-    <div class="actions">
-      <a class="btn btn-primary" href="#pro-waitlist">Join Pro Waitlist (50% Founder Discount)</a>
-      <a class="btn" href="https://wordpress.org/plugins/clearledger-accounting-export-for-woocommerce/" rel="noopener noreferrer">Download Free on WordPress.org</a>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h10M4 18h14" />
+            <circle cx="19" cy="12" r="2" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        ClearLedger
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" class="nav-hide-sm">Features</a>
+        <a href="#eu-oss" class="nav-hide-sm">EU OSS Tracker</a>
+        <a href="#csv-preview" class="nav-hide-sm">CSV Format</a>
+        <a href="#pricing" class="nav-hide-sm">Free vs. Pro</a>
+        <a href="#pro-waitlist" class="btn btn-primary btn-sm">Join Pro Waitlist</a>
+      </nav>
     </div>
+  </header>
 
-    <section class="grid" aria-label="Core Free Features">
-      <article class="card">
-        <h3>Read-Only &amp; HPOS Native</h3>
-        <p>Streams batches of 200 orders via official WooCommerce APIs. Never touches checkout, themes, or database schemas.</p>
-      </article>
-      <article class="card">
-        <h3>Separate Refund Rows</h3>
-        <p>Exports credit notes and partial refunds as clean negative accounting entries linked to their parent order ID.</p>
-      </article>
-      <article class="card">
-        <h3>EU OSS €10k Tracker</h3>
-        <p>Monitors YTD cross-border EU B2C net sales (excluding domestic &amp; B2B reverse-charge orders) with per-country CSV export.</p>
-      </article>
-      <article class="card">
-        <h3>European Excel Ready</h3>
-        <p>Includes UTF-8 BOM, comma or semicolon delimiter toggle, auto VAT ID detection, and CSV formula-injection protection.</p>
-      </article>
-    </section>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">100% Read-Only • HPOS Native • Free Core Plugin</span>
+        <h1>Accountant-ready WooCommerce CSV exports &amp; EU OSS tracking — without touching checkout.</h1>
+        <p class="hero-lead">
+          Export normalized 22-column order &amp; negative refund rows straight from WooCommerce HPOS tables, auto-detect B2B VAT numbers, and monitor your cross-border EU-27 B2C sales against the €10,000 OSS threshold.
+        </p>
 
-    <section id="pro-waitlist" class="waitlist">
-      <span class="badge">Pro Early Access • No Payment Today</span>
-      <h2>Put Monthly WooCommerce Bookkeeping on Autopilot</h2>
-      <p class="lead">
-        The core exporter and EU OSS tracker stay free forever. Join the Pro waitlist to vote on the first accounting presets and lock in <strong>50% off launch pricing</strong> (planned $59/yr &rarr; $29.50/yr for founding stores).
-      </p>
-      <ul>
-        <li><strong>Quarterly EU OSS &amp; EC Sales List (B2B):</strong> Official-ready exports with automatic ECB EUR currency conversion.</li>
-        <li><strong>1-Click Accounting Presets:</strong> Xero, QuickBooks Online, DATEV, and EU bookkeeper formats.</li>
-        <li><strong>Scheduled Auto-Email:</strong> Send clean monthly/quarterly reports directly to your accountant on the 1st of each month.</li>
-        <li><strong>Custom Column Mapper:</strong> Add custom order meta (PO numbers, ERP IDs) and save reusable export profiles.</li>
-      </ul>
-
-      <!-- Replace action URL with your free Formspree / Tally endpoint once GitHub Pages is live -->
-      <form action="https://formspree.io/f/REPLACE_WITH_YOUR_FORM_ID" method="POST">
-        <div class="form-row">
-          <input type="email" name="email" placeholder="you@yourstore.com" required aria-label="Email address" />
-          <select name="priority_feature" aria-label="Most wanted Pro feature">
-            <option value="oss_ec_sales">Most wanted: EU OSS &amp; EC Sales List</option>
-            <option value="accounting_presets">Most wanted: Xero / QuickBooks / DATEV Presets</option>
-            <option value="scheduled_email">Most wanted: Scheduled Auto-Email to Accountant</option>
-            <option value="custom_columns">Most wanted: Custom Column Mapper</option>
-          </select>
-          <button type="submit">Request Early Access</button>
+        <div class="hero-actions">
+          <a href="#pro-waitlist" class="btn btn-primary">Join Pro Waitlist (50% Founder Discount)</a>
+          <a href="https://github.com/Darkeneer01/clearledger-woo-export" class="btn" rel="noopener noreferrer">Inspect Open-Source Code on GitHub</a>
         </div>
-        <p class="note">Zero spam. We only email you once when ClearLedger Pro launches with your 50% founder code.</p>
-      </form>
+
+        <div class="trust-strip" aria-label="Technical guarantees">
+          <span class="trust-item"><span class="dot-ok" aria-hidden="true"></span>Zero external APIs or tracking</span>
+          <span class="trust-item"><span class="dot-ok" aria-hidden="true"></span>Streams 200 orders/batch (HPOS)</span>
+          <span class="trust-item"><span class="dot-ok" aria-hidden="true"></span>Passed WordPress Plugin Check (0 errors)</span>
+          <span class="trust-item"><span class="dot-ok" aria-hidden="true"></span>GPLv2 Open Source</span>
+        </div>
+
+        <figure class="shot-frame" style="margin: 0;">
+          <div class="shot-chrome" aria-hidden="true">
+            <span class="chrome-dots"><span></span><span></span><span></span></span>
+            WooCommerce → ClearLedger Export — Accountant CSV Exporter
+          </div>
+          <img
+            src="assets/exporter.png"
+            width="1024"
+            height="656"
+            fetchpriority="high"
+            alt="ClearLedger Accountant CSV Exporter inside WordPress admin showing Quick Date Presets, Order Status checkboxes, CSV delimiter selector, UTF-8 BOM option, and the 22 normalized accounting columns."
+          />
+        </figure>
+      </div>
     </section>
 
-    <footer>
-      ClearLedger is an independent, GPLv2 open-source reporting utility for WooCommerce. Not affiliated with Automattic or WooCommerce. Technical reporting tool only — not tax or legal advice.
-    </footer>
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Built for Store Owners &amp; Bookkeepers</span>
+          <h2>Stop spending 2 hours fixing WooCommerce spreadsheets every month.</h2>
+          <p>ClearLedger focuses on one job: clean, deterministic accounting data you can hand straight to your bookkeeper without risking your live checkout.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">RO</div>
+            <h3>100% Read-Only &amp; HPOS Native</h3>
+            <p>Reads orders in memory-safe batches of 200 via official WooCommerce APIs. Never alters checkout, pricing, themes, or database schemas.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">-R</div>
+            <h3>Separate Negative Refund Rows</h3>
+            <p>Exports credit notes and partial refunds on dedicated negative accounting rows linked to their <code>parent_order_id</code> — ready for reconciliation.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">EU</div>
+            <h3>Auto VAT ID &amp; B2B Detection</h3>
+            <p>Reads VAT IDs saved by popular WooCommerce EU VAT plugins (WPFactory, YITH, Aelia, official EU VAT) and separates B2B reverse-charge from B2C.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">;✓</div>
+            <h3>European Excel &amp; Injection Safe</h3>
+            <p>Includes UTF-8 BOM (fixes accented characters), comma or semicolon delimiter toggle, and automatic CSV formula-injection neutralization.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="eu-oss" class="section">
+      <div class="container split">
+        <div>
+          <span class="section-kicker">EU One Stop Shop Compliance</span>
+          <h2 style="font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.025em;">
+            Know exactly where you stand on the €10,000 EU OSS threshold.
+          </h2>
+          <p style="color: var(--muted); margin: 0;">
+            ClearLedger calculates your year-to-date cross-border EU-27 B2C net sales automatically — excluding domestic orders, B2B VAT-exempt orders, non-EU orders, and subtracting refunds.
+          </p>
+          <ul class="checklist">
+            <li><span class="check-icon" aria-hidden="true">✓</span>Live Safe / Approaching (80%+) / Exceeded status indicator</li>
+            <li><span class="check-icon" aria-hidden="true">✓</span>Per-country EU-27 breakdown: orders, refunds, B2C net, B2B net, VAT, gross</li>
+            <li><span class="check-icon" aria-hidden="true">✓</span>Date-range filter for quarterly checks + 1-click EU summary CSV export</li>
+          </ul>
+        </div>
+
+        <figure class="shot-frame" style="margin: 0;">
+          <div class="shot-chrome" aria-hidden="true">
+            <span class="chrome-dots"><span></span><span></span><span></span></span>
+            WooCommerce → ClearLedger Export — EU OSS €10k Tracker &amp; Breakdown
+          </div>
+          <img
+            src="assets/oss-tracker.png"
+            width="1024"
+            height="640"
+            loading="lazy"
+            alt="ClearLedger EU OSS €10,000 Tracker inside WordPress admin showing 83.9% threshold progress bar, KPI cards for cross-border B2C, domestic, and B2B sales, and the EU-27 Country Breakdown table."
+          />
+        </figure>
+      </div>
+    </section>
+
+    <section id="csv-preview" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">What Your Accountant Actually Receives</span>
+          <h2>Sample output from a real WooCommerce HPOS store</h2>
+          <p>Excerpt of the 22 normalized columns — showing how orders, partial refunds, B2B VAT IDs, and untrusted company names are handled deterministically.</p>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="csv-preview-caption" class="table-wrapper">
+          <table class="csv-table">
+            <caption id="csv-preview-caption">Excerpt of clearledger-accounting-2026-01-01-to-2026-11-30.csv (8 of 22 columns shown)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Order #</th>
+                <th scope="col">Record Type</th>
+                <th scope="col">Country</th>
+                <th scope="col">Customer</th>
+                <th scope="col">VAT ID / Company</th>
+                <th scope="col" class="num">Net</th>
+                <th scope="col" class="num">VAT</th>
+                <th scope="col" class="num">Gross</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">10</th>
+                <td><span class="tag">order</span></td>
+                <td>DE (EU)</td>
+                <td>B2C</td>
+                <td class="mono">—</td>
+                <td class="num">100.00</td>
+                <td class="num">19.00</td>
+                <td class="num"><strong>129.00</strong></td>
+              </tr>
+              <tr class="is-refund">
+                <th scope="row">10-R11</th>
+                <td><span class="tag tag-refund">refund</span></td>
+                <td>DE (EU)</td>
+                <td>B2C</td>
+                <td class="mono">parent: 10</td>
+                <td class="num">-20.00</td>
+                <td class="num">-3.80</td>
+                <td class="num"><strong>-23.80</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">15</th>
+                <td><span class="tag">order</span></td>
+                <td>FR (EU)</td>
+                <td><span class="tag tag-b2b">B2B</span></td>
+                <td class="mono">FR12345678901 · Atelier Lumiere</td>
+                <td class="num">5000.00</td>
+                <td class="num">0.00</td>
+                <td class="num"><strong>5000.00</strong></td>
+              </tr>
+              <tr>
+                <th scope="row">16</th>
+                <td><span class="tag">order</span></td>
+                <td>US (Non-EU)</td>
+                <td>B2C</td>
+                <td class="mono">'=SUM(A1:A2) Corp</td>
+                <td class="num">300.00</td>
+                <td class="num">0.00</td>
+                <td class="num"><strong>300.00</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Transparent Freemium Model</span>
+          <h2>Free forever for manual exports. Pro for automation.</h2>
+          <p>No paywalls on your core accounting CSVs. We are building Pro features based directly on early-access store votes.</p>
+        </div>
+
+        <div class="compare-grid">
+          <div class="tier">
+            <span class="tier-badge">Core Plugin • WordPress.org</span>
+            <h3 style="margin: 0;">ClearLedger Free</h3>
+            <p class="tier-price">$0 <span>forever</span></p>
+            <ul class="checklist" style="margin-top: 8px;">
+              <li><span class="check-icon" aria-hidden="true">✓</span>22-column Accountant CSV Exporter (HPOS-native)</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>Separate negative refund rows &amp; VAT ID detection</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>UTF-8 BOM, comma/semicolon &amp; CSV injection guard</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>EU OSS €10,000 YTD threshold tracker &amp; country CSV</li>
+            </ul>
+          </div>
+
+          <div class="tier tier-pro">
+            <span class="tier-badge">Early Access • 50% Founder Discount</span>
+            <h3 style="margin: 0;">ClearLedger Pro (Upcoming)</h3>
+            <p class="tier-price">$29.50 <span>/yr for founding stores (planned $59/yr)</span></p>
+            <ul class="checklist" style="margin-top: 8px;">
+              <li><span class="check-icon" aria-hidden="true">✓</span>Quarterly EU OSS &amp; B2B EC Sales List with ECB EUR rates</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>1-click presets for Xero, QuickBooks Online &amp; DATEV</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>Scheduled auto-email to your accountant on the 1st</li>
+              <li><span class="check-icon" aria-hidden="true">✓</span>Custom column mapper, order meta &amp; saved profiles</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pro-waitlist" class="section">
+      <div class="container">
+        <div class="waitlist-card">
+          <div class="waitlist-grid">
+            <div>
+              <span class="eyebrow" style="margin-bottom: 14px;">No Payment Today • Vote on Roadmap</span>
+              <h2 style="font-size: clamp(1.5rem, 2.8vw, 2.05rem); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.025em;">
+                Join the ClearLedger Pro Early Access Waitlist
+              </h2>
+              <p style="color: var(--muted); margin: 0 0 16px;">
+                Tell us which automation saves your store the most time. Founding waitlist members get early access and a <strong>50% lifetime launch discount</strong> when Pro ships.
+              </p>
+              <p class="form-footnote">
+                Zero spam. Stored solely to notify you once when ClearLedger Pro launches.
+              </p>
+            </div>
+
+            <form id="waitlist-form" class="waitlist-form" method="POST" novalidate>
+              <!-- Honeypot field for bots -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <label for="waitlist-email">Work Email</label>
+                <span id="email-hint" class="field-hint">Format: you@yourstore.com</span>
+                <input
+                  type="email"
+                  id="waitlist-email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@yourstore.com"
+                  aria-describedby="email-hint"
+                  data-error="email-error"
+                />
+                <div id="email-error" class="error-msg">
+                  <span role="img" aria-label="Error">⚠️</span> Enter an email address in the format you@yourstore.com.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="priority-feature">Which Pro feature do you need first?</label>
+                <select id="priority-feature" name="priority_feature">
+                  <option value="oss_ec_sales">Quarterly EU OSS &amp; B2B EC Sales List (ECB EUR)</option>
+                  <option value="accounting_presets">1-Click Xero / QuickBooks / DATEV Presets</option>
+                  <option value="scheduled_email">Scheduled Auto-Email to My Accountant</option>
+                  <option value="custom_columns">Custom Column Mapper &amp; Saved Profiles</option>
+                </select>
+              </div>
+
+              <button type="submit" id="waitlist-submit" class="btn btn-primary">
+                Request Early Access (50% Off)
+              </button>
+
+              <div id="waitlist-status" class="form-status" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <p style="margin: 0; max-width: 660px;">
+        ClearLedger is an independent, GPLv2 open-source reporting utility for WooCommerce. Not affiliated with Automattic or WooCommerce. Technical reporting tool only — not tax or legal advice.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/Darkeneer01/clearledger-woo-export" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Darkeneer01/clearledger-woo-export/issues" rel="noopener noreferrer">Support &amp; Issues</a>
+        <a href="#pro-waitlist">Pro Waitlist</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Set to the live Cloudflare Worker URL once deployed
+      const WAITLIST_ENDPOINT = '';
+
+      const form = document.getElementById('waitlist-form');
+      const submitBtn = document.getElementById('waitlist-submit');
+      const statusBox = document.getElementById('waitlist-status');
+      if (!form) return;
+
+      // Helper: link field's error id into aria-describedby ONLY while invalid
+      const linkError = (el, shown) => {
+        const errorId = el.dataset.error;
+        if (!errorId) return;
+        const ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter((id) => id && id !== errorId);
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      };
+
+      // Single polite live region for validation error announcements
+      const announcer = document.createElement('div');
+      announcer.setAttribute('aria-live', 'polite');
+      announcer.classList.add('visually-hidden');
+      document.body.append(announcer);
+      let announceTimer;
+      let announcedField;
+
+      const spokenText = (node) => {
+        const copy = node.cloneNode(true);
+        copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+        copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+          n.replaceWith(n.getAttribute('aria-label') + ': ');
+        });
+        return copy.textContent.replace(/\s+/g, ' ').trim();
+      };
+
+      const announceError = (el) => {
+        const error = document.getElementById(el.dataset.error);
+        if (!error) return;
+        const label = el.labels && el.labels[0] ? spokenText(el.labels[0]) + ': ' : '';
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announcedField = el;
+        announceTimer = setTimeout(() => {
+          announcer.textContent = label + spokenText(error);
+        }, 500);
+      };
+
+      const supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+      const dirtyState = new WeakMap();
+      const flagged = new WeakSet();
+      const announced = new WeakSet();
+
+      const syncField = (el, announce = false) => {
+        if (!el.matches || !el.matches('input, select, textarea')) return;
+        if (el.validity && el.validity.valid) {
+          el.classList.remove('user-invalid-fallback');
+        }
+        const invalid = (supportsUserInvalid && el.matches(':user-invalid'))
+          || el.classList.contains('user-invalid-fallback');
+
+        if (invalid) {
+          if (announce && !announced.has(el)) {
+            announceError(el);
+            announced.add(el);
+          }
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flagged.add(el);
+        } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flagged.delete(el);
+          announced.delete(el);
+          if (announcedField === el) {
+            clearTimeout(announceTimer);
+            announcer.textContent = '';
+          }
+        }
+      };
+
+      // Initialize every control to aria-invalid="false"
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        el.setAttribute('aria-invalid', 'false');
+      });
+
+      // Fallback tracker for browsers without :user-invalid
+      const updateFallback = (el) => {
+        if (supportsUserInvalid || !el.checkValidity) return;
+        const isValid = el.validity.valid;
+        el.classList.toggle('user-invalid-fallback', !isValid);
+        el.classList.toggle('user-valid-fallback', isValid);
+      };
+
+      form.addEventListener('blur', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.checkValidity) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasBlurred = true;
+          dirtyState.set(el, st);
+          if (st.hasInteracted) updateFallback(el);
+        }
+        syncField(el, true);
+      }, true);
+
+      form.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.checkValidity) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasInteracted = true;
+          dirtyState.set(el, st);
+          if (st.hasBlurred) updateFallback(el);
+        }
+        if (el.hasAttribute('aria-invalid')) syncField(el);
+      });
+
+      form.addEventListener('change', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid && el.checkValidity) {
+          const st = dirtyState.get(el) || { hasInteracted: false, hasBlurred: false };
+          st.hasInteracted = true;
+          dirtyState.set(el, st);
+          if (st.hasBlurred) updateFallback(el);
+        }
+        syncField(el, true);
+      }, true);
+
+      form.addEventListener('invalid', (e) => {
+        const el = e.target;
+        if (!supportsUserInvalid) {
+          dirtyState.set(el, { hasInteracted: true, hasBlurred: true });
+          updateFallback(el);
+        }
+        announced.add(el);
+        syncField(el);
+      }, true);
+
+      const showStatus = (type, message) => {
+        statusBox.className = 'form-status is-visible ' + (type === 'success' ? 'is-success' : 'is-error');
+        statusBox.textContent = message;
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        statusBox.className = 'form-status';
+        statusBox.textContent = '';
+
+        // Trigger native constraint validation cleanly on submit
+        const emailInput = document.getElementById('waitlist-email');
+        if (!form.checkValidity()) {
+          emailInput.classList.add('user-invalid-fallback');
+          emailInput.setAttribute('aria-invalid', 'true');
+          linkError(emailInput, true);
+          emailInput.focus();
+          return;
+        }
+
+        if (!WAITLIST_ENDPOINT) {
+          showStatus(
+            'error',
+            'Waitlist endpoint is being finalized. Please check back shortly or open an issue on GitHub.'
+          );
+          return;
+        }
+
+        submitBtn.disabled = true;
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Submitting…';
+
+        try {
+          const payload = {
+            email: emailInput.value.trim(),
+            priority_feature: document.getElementById('priority-feature').value,
+            website: document.getElementById('website').value,
+          };
+
+          const res = await fetch(WAITLIST_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok && data.ok) {
+            showStatus('success', data.message || "You're on the ClearLedger Pro waitlist!");
+            form.reset();
+            setTimeout(() => {
+              form.querySelectorAll('input, select, textarea').forEach((el) => {
+                el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+                syncField(el);
+              });
+            });
+          } else {
+            showStatus('error', data.error || 'Could not save your signup. Please check your email and try again.');
+          }
+        } catch (err) {
+          showStatus('error', 'Network error while connecting to the waitlist. Please try again in a moment.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
