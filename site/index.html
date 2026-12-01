@@ -1154,8 +1154,8 @@
     (function () {
       'use strict';
 
-      // Set to the live Cloudflare Worker URL once deployed
-      const WAITLIST_ENDPOINT = '';
+      // Live Cloudflare Worker + KV waitlist endpoint (Free tier, 0 CZK)
+      const WAITLIST_ENDPOINT = 'https://clearledger-waitlist.clearledger-woo.workers.dev/waitlist';
 
       const form = document.getElementById('waitlist-form');
       const submitBtn = document.getElementById('waitlist-submit');
